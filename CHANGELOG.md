@@ -3,6 +3,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [7.3.1](https://github.com/CommunitySolidServer/CommunitySolidServer/compare/v7.3.0...v7.3.1) (2026-12-03)
+
+### Features
+
+* Add identifiers to default config handlers so they can be extended ([9c9cfc3](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/9c9cfc396aa3c6cbf59d8c89b88183b2e54de42e))
+* Add jitter to WrappedExpiringStorage cleanup interval ([ec63a74](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/ec63a74908eb6cc445685d7cc6a1d85e5f4acc7d))
+
+### Fixes
+
+* Prevent lock deadlock and expiry races in KeyValueChannelStorage ([807b6a4](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/807b6a4cd3a228b546e868042db86030465ef376))
+* Renew locks on reads of the original data stream ([84123ae](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/84123aee2dd4a0c7389e1f30a55ef3459c498fa3))
+* Log errors when removing accounts without login methods ([26b9ade](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/26b9adeaf4ef2f806791e430e14a9105481f8585))
+* Match router targets outside the base URL on their full URL ([08f5ebe](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/08f5ebee0a6806d89c126136d781ddaa517d5d98))
+* Close representations that arrive after the read lock expired ([8068b82](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/8068b8275d639afd9bc786abbb286026f0e398c7))
+* Return 412 when If-Match or If-Unmodified-Since fails on GET and HEAD ([5a56acb](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/5a56acb571709f31cb0c6319e9922e0966e95c7e))
+* Generate ETags for description resources ([8fc284b](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/8fc284b3c34af2b46bf11aa0c0797107a1fe2d5a))
+* Evaluate conditions on description resources against the described resource ([f83e143](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/f83e1433ad82e6f5e86dd811c24847b2906053b6))
+
+### Performance
+
+* Skip the extension lookup for metadata files ([0918a75](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/0918a75e3bb703849c4d5728b307e803e52db326))
+
+### Testing
+
+* Hold the first lock before requesting others in FileSystemResourceLocker test ([6e259cb](https://github.com/CommunitySolidServer/CommunitySolidServer/commit/6e259cbb1267eb7fdf25687a1243bab9991ddd89))
+
 ## [7.3.0](https://github.com/CommunitySolidServer/CommunitySolidServer/compare/v7.2.0...v7.3.0) (2026-11-02)
 
 ### Features
