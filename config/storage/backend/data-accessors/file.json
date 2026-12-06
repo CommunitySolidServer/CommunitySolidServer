@@ -2,10 +2,12 @@
   "@context": "https://linkedsoftwaredependencies.org/bundles/npm/@solid/community-server/^7.0.0/components/context.jsonld",
   "@graph": [
     {
-      "comment": "Stores data on a file system.",
+      "comment": "Stores data on a file system. Documents are first written to a temporary file and only moved into place once the write succeeds, so a failed write leaves the existing document intact.",
       "@id": "urn:solid-server:default:FileDataAccessor",
-      "@type": "FileDataAccessor",
-      "resourceMapper": { "@id": "urn:solid-server:default:FileIdentifierMapper" }
+      "@type": "AtomicFileDataAccessor",
+      "resourceMapper": { "@id": "urn:solid-server:default:FileIdentifierMapper" },
+      "rootFilePath": { "@id": "urn:solid-server:default:variable:rootFilePath" },
+      "tempFilePath": "/.internal/tempFiles/"
     }
   ]
 }

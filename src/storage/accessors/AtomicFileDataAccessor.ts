@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
-import { ensureDirSync, rename, unlink } from 'fs-extra';
+import { ensureDirSync, remove, rename, unlink } from 'fs-extra';
 import type { RepresentationMetadata } from '../../http/representation/RepresentationMetadata';
 import type { ResourceIdentifier } from '../../http/representation/ResourceIdentifier';
 import type { Guarded } from '../../util/GuardedStream';
@@ -38,7 +38,7 @@ export class AtomicFileDataAccessor extends FileDataAccessor implements AtomicDa
     const tempFilePath = joinFilePath(this.tempFilePath, `temp-${randomUUID()}.txt`);
 
     try {
-      await this.writeDataFile(tempFilePath, data);
+      await super.writeDataFile(tempFilePath, data);
 
       // Check if we already have a corresponding file with a different extension
       await this.verifyExistingExtension(link);
@@ -57,5 +57,21 @@ export class AtomicFileDataAccessor extends FileDataAccessor implements AtomicDa
       throw error;
     }
     await this.writeMetadataFile(link, metadata);
+  }
+
+  /**
+   * Writes the data to a temporary file and only moves it to the given path once it is complete.
+   * Metadata files are written through this function,
+   * so a failed or concurrent write can not leave a truncated metadata file behind.
+   */
+  protected async writeDataFile(path: string, data: Readable): Promise<void> {
+    const tempFilePath = joinFilePath(this.tempFilePath, `temp-${randomUUID()}.txt`);
+    try {
+      await super.writeDataFile(tempFilePath, data);
+      await rename(tempFilePath, path);
+    } catch (error: unknown) {
+      await remove(tempFilePath);
+      throw error;
+    }
   }
 }

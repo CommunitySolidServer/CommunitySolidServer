@@ -1,5 +1,6 @@
+import { request } from 'node:http';
 import fetch from 'cross-fetch';
-import { pathExists } from 'fs-extra';
+import { pathExists, readdir } from 'fs-extra';
 import type { App } from '../../src/init/App';
 import { getPort } from '../util/Util';
 import {
@@ -77,6 +78,42 @@ describe('A server with a file backend storage', (): void => {
     // Check that the appropriate file path exists
     const check3 = await pathExists(`${rootFilePath}/c1/c2/t1%2F$.txt`);
     expect(check3).toBe(true);
+  });
+
+  it('keeps the existing document when an overwrite is aborted during upload.', async(): Promise<void> => {
+    const url = `${baseUrl}aborted-overwrite`;
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { 'content-type': 'text/plain' },
+      body: 'original',
+    });
+    expect(res.status).toBe(201);
+
+    // Start an overwrite that announces more data than it sends, then drop the connection.
+    await new Promise<void>((resolve): void => {
+      const req = request(url, {
+        method: 'PUT',
+        headers: { 'content-type': 'text/plain', 'content-length': '1000000' },
+      });
+      req.on('error', (): void => resolve());
+      req.on('response', (response): void => {
+        response.resume();
+        resolve();
+      });
+      req.write('partial', (): void => {
+        setTimeout((): void => {
+          req.destroy();
+          resolve();
+        }, 200);
+      });
+    });
+
+    const check = await fetch(url, { headers: { accept: 'text/plain' }});
+    expect(check.status).toBe(200);
+    await expect(check.text()).resolves.toBe('original');
+
+    // The temporary file of the aborted write is cleaned up.
+    await expect(readdir(`${rootFilePath}/.internal/tempFiles/`)).resolves.toHaveLength(0);
   });
 
   it('can post a document using a slug that contains URL-encoded separator characters.', async(): Promise<void> => {
