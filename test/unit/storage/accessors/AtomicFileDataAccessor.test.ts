@@ -99,4 +99,33 @@ describe('AtomicFileDataAccessor', (): void => {
       },
     );
   });
+
+  describe('writing metadata', (): void => {
+    it('writes the metadata file through a temporary file.', async(): Promise<void> => {
+      const renameSpy = jest.spyOn(jest.requireMock('fs-extra'), 'rename');
+      metadata = new RepresentationMetadata(
+        { path: `${base}res.ttl` },
+        { [CONTENT_TYPE]: 'text/turtle', likes: 'apples' },
+      );
+      await expect(accessor.writeMetadata({ path: `${base}res.ttl` }, metadata)).resolves.toBeUndefined();
+      expect(cache.data['res.ttl.meta']).toMatch(`<${base}res.ttl> <likes> "apples".`);
+      expect(renameSpy).toHaveBeenCalledTimes(1);
+      expect(renameSpy.mock.calls[0][0]).toMatch(/\.internal\/tempFiles\/temp-/u);
+      expect(Object.keys(cache.data['.internal'].tempFiles)).toHaveLength(0);
+    });
+
+    it('keeps the existing metadata file when moving the new one fails.', async(): Promise<void> => {
+      cache.data['res.ttl.meta'] = 'old metadata';
+      jest.spyOn(jest.requireMock('fs-extra'), 'rename').mockImplementation((): any => {
+        throw new Error('error');
+      });
+      metadata = new RepresentationMetadata(
+        { path: `${base}res.ttl` },
+        { [CONTENT_TYPE]: 'text/turtle', likes: 'apples' },
+      );
+      await expect(accessor.writeMetadata({ path: `${base}res.ttl` }, metadata)).rejects.toThrow('error');
+      expect(cache.data['res.ttl.meta']).toBe('old metadata');
+      expect(Object.keys(cache.data['.internal'].tempFiles)).toHaveLength(0);
+    });
+  });
 });
